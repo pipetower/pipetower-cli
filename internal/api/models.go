@@ -193,15 +193,21 @@ type WorkflowStep struct {
 }
 
 // TokenScope is what the API token in use may do: its access (read, run or full), its teams (nil for all),
-// the actions, workflows and servers its runs are limited to (empty for no limit), terminals and its expiry.
+// the actions, workflows and servers its runs are limited to (empty for no limit), its terminals (nil when not
+// allowed) and its expiry.
 type TokenScope struct {
-	Name      string       `json:"name"`
-	Access    string       `json:"access"`
-	Teams     *[]Reference `json:"teams"`
-	Runables  []Reference  `json:"runables"`
-	Servers   []Reference  `json:"servers"`
-	Terminal  bool         `json:"terminal"`
-	ExpiresAt *time.Time   `json:"expires_at"`
+	Name      string         `json:"name"`
+	Access    string         `json:"access"`
+	Teams     *[]Reference   `json:"teams"`
+	Runables  []Reference    `json:"runables"`
+	Servers   []Reference    `json:"servers"`
+	Terminal  *TokenTerminal `json:"terminal"`
+	ExpiresAt *time.Time     `json:"expires_at"`
+}
+
+// TokenTerminal is what an API token may do in terminals: the servers they are limited to (empty for no limit).
+type TokenTerminal struct {
+	Servers []Reference `json:"servers"`
 }
 
 // Token access levels.

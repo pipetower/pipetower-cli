@@ -130,7 +130,7 @@ func renderStatus(r statusReport) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-// tokenLines tell what the API token may do: its access and teams, for running its limits and terminals, its expiry.
+// tokenLines tell what the API token may do: its access and teams, the limits of its runs, its terminals and expiry.
 func tokenLines(t *api.TokenScope) []string {
 	if t == nil {
 		return nil
@@ -142,12 +142,13 @@ func tokenLines(t *api.TokenScope) []string {
 	lines := []string{"", line("Access", ui.Bold.Render(accessLabel(t.Access))+ui.Muted.Render(" · "+teams))}
 	if t.Access != api.AccessRead {
 		runs, on := ui.Or(referenceNames(t.Runables), "any action or workflow"), ui.Or(referenceNames(t.Servers), "any server")
-		terminal := "not allowed"
-		if t.Terminal {
-			terminal = "allowed"
-		}
-		lines = append(lines, line("Runs", runs+ui.Muted.Render(" on "+on)), line("Terminal", terminal))
+		lines = append(lines, line("Runs", runs+ui.Muted.Render(" on "+on)))
 	}
+	terminal := ui.Muted.Render("not allowed")
+	if t.Terminal != nil {
+		terminal = "allowed" + ui.Muted.Render(" on "+ui.Or(referenceNames(t.Terminal.Servers), "any server"))
+	}
+	lines = append(lines, line("Terminal", terminal))
 	expires := ui.Muted.Render("never")
 	if t.ExpiresAt != nil {
 		expires = t.ExpiresAt.Local().Format("2 Jan 2006 15:04")

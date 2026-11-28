@@ -29,14 +29,16 @@ func TestStatusTellsWhatTheTokenMayDo(t *testing.T) {
 		Access: api.AccessRun, Teams: &[]api.Reference{{Name: "Ops"}},
 		Runables: []api.Reference{{Name: "Deploy app"}}, Servers: []api.Reference{{Name: "staging"}}, ExpiresAt: &expires,
 	}), "\n"))
-	read := ansi.Strip(strings.Join(tokenLines(&api.TokenScope{Access: api.AccessRead}), "\n"))
+	read := ansi.Strip(strings.Join(tokenLines(&api.TokenScope{
+		Access: api.AccessRead, Terminal: &api.TokenTerminal{Servers: []api.Reference{{Name: "web-1"}}},
+	}), "\n"))
 
 	for _, want := range []string{"Run · teams Ops", "Deploy app on staging", "Terminal", "not allowed", "28 Dec 2026 23:59"} {
 		if !strings.Contains(limited, want) {
 			t.Errorf("%q missing in:\n%s", want, limited)
 		}
 	}
-	if !strings.Contains(read, "Read · all teams") || strings.Contains(read, "Runs") || !strings.Contains(read, "never") {
+	if !strings.Contains(read, "Read · all teams") || strings.Contains(read, "Runs") || !strings.Contains(read, "allowed on web-1") || !strings.Contains(read, "never") {
 		t.Errorf("read token:\n%s", read)
 	}
 }
