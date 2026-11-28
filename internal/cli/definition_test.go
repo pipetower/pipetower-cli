@@ -226,3 +226,29 @@ func TestApplyAcrossAllTeamsNeedsAnUnambiguousName(t *testing.T) {
 		t.Error("nothing must be sent for an ambiguous name")
 	}
 }
+
+func TestPipesAreAppliedAndExportedLikeTheOtherKinds(t *testing.T) {
+	pipe := `{"id":"p1","team_id":"t1","name":"Alert","active":true,"trigger":{"type":"webhook","event":"catch_hook"},"steps":[],"tags":[]}`
+	api := newDefinitionAPI(fakeAPI{
+		"GET /api/v1/pipes?limit=100&search=Alert": `{"data":[],"meta":{"has_more":false}}`,
+		"POST /api/v1/pipes":                       pipe,
+	}, nil)
+	file := deployFile(t, "kind: pipe\nname: Alert\ntrigger:\n  type: webhook\nsteps:\n  - type: notification\n    recipients: [ops@example.com]\n")
+
+	applied := execute(t, api, "test-token", "pipe", "apply", "-f", file)
+
+	if applied.code != fault.ExitOK || !strings.Contains(applied.stdout, "Created pipe Alert") {
+		t.Fatalf("exit %d\nstdout:\n%s\nstderr:\n%s", applied.code, applied.stdout, applied.stderr)
+	}
+	if body := api.bodies["POST /api/v1/pipes"]; !strings.Contains(body, `"kind":"pipe"`) || !strings.Contains(body, `"recipients":["ops@example.com"]`) {
+		t.Errorf("body = %s", body)
+	}
+
+	api.fakeAPI["GET /api/v1/pipes?limit=100&search=Alert"] = `{"data":[` + pipe + `],"meta":{"has_more":false}}`
+	api.fakeAPI["GET /api/v1/pipes/p1/definition"] = `{"kind":"pipe","name":"Alert","trigger":{"type":"webhook"}}`
+	exported := execute(t, api, "test-token", "pipe", "export", "Alert")
+
+	if exported.code != fault.ExitOK || !strings.HasPrefix(exported.stdout, "kind: pipe\nname: Alert\ntrigger:\n  type: webhook\n") {
+		t.Errorf("exit %d\nstdout:\n%s\nstderr:\n%s", exported.code, exported.stdout, exported.stderr)
+	}
+}

@@ -16,7 +16,7 @@ import (
 )
 
 // Kinds are the kinds of definitions.
-var Kinds = []string{"action", "workflow", "template"}
+var Kinds = []string{"action", "workflow", "template", "pipe"}
 
 // Definition is a loaded definition file.
 type Definition struct {

@@ -226,7 +226,7 @@ func TestWithoutTerminalResourcesMustBeGiven(t *testing.T) {
 		"run":         {{"run", "view"}, {"run", "watch"}, {"run", "cancel"}},
 		"server":      {{"server", "view"}, {"server", "connect"}, {"server", "disconnect"}, {"terminal", "open"}},
 		"session":     {{"terminal", "join"}},
-		"pipe":        {{"pipe", "view"}},
+		"pipe":        {{"pipe", "view"}, {"pipe", "activate"}, {"pipe", "deactivate"}, {"pipe", "export"}, {"pipe", "delete"}},
 		"template":    {{"template", "view"}, {"template", "export"}, {"template", "delete"}},
 		"team":        {{"team", "view"}, {"team", "use"}},
 		"environment": {{"env", "use"}},

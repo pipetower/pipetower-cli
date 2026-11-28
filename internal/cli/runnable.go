@@ -243,7 +243,7 @@ func renderSteps(steps []definitionStep, width int) []string {
 		if step.Action != "" {
 			name, kind = step.Action, "action"
 		}
-		rows[i] = []string{ui.Faint.Render(fmt.Sprint(i + 1)), ui.Bold.Render(name), ui.Muted.Render(kind), ui.Code.Render(stepSummary(step)), conditionsMark(step)}
+		rows[i] = []string{ui.Faint.Render(fmt.Sprint(i + 1)), ui.Bold.Render(name), ui.Muted.Render(kind), ui.Code.Render(stepSummary(step)), conditionsMark(step.Conditions)}
 	}
 	return []string{ui.Indent(ui.Table([]string{"#", "STEP", "TYPE", "", "CONDITIONS"}, rows, width-2), "  ")}
 }
@@ -313,9 +313,9 @@ func fixedVariables(variables map[string]string) string {
 }
 
 // conditionsMark tells how many conditions a step has, nothing without conditions.
-func conditionsMark(step definitionStep) string {
+func conditionsMark(conditions [][]any) string {
 	count := 0
-	for _, group := range step.Conditions {
+	for _, group := range conditions {
 		count += len(group)
 	}
 	if count == 0 {

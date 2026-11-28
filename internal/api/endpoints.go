@@ -151,6 +151,15 @@ func (c *Client) SetConnected(ctx context.Context, id string, connected bool) (S
 	return Get[Server](ctx, c, Post("servers/"+url.PathEscape(id)+"/"+action, nil))
 }
 
+// SetActive activates or deactivates a pipe.
+func (c *Client) SetActive(ctx context.Context, id string, active bool) (Pipe, error) {
+	action := "deactivate"
+	if active {
+		action = "activate"
+	}
+	return Get[Pipe](ctx, c, Post(ItemPath(Pipes, id)+"/"+action, nil))
+}
+
 // GatewayTicket issues a single-use ticket for a gateway connection.
 func (c *Client) GatewayTicket(ctx context.Context) (Ticket, error) {
 	return Get[Ticket](ctx, c, Post("gateway/ticket", nil))

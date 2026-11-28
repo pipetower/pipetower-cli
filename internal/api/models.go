@@ -214,16 +214,22 @@ type Pipe struct {
 
 // PipeTrigger starts a pipe.
 type PipeTrigger struct {
-	Type      string         `json:"type"`
-	Event     string         `json:"event"`
+	Type  string `json:"type"`
+	Event string `json:"event"`
+	// Action and Workflow are what the trigger reacts to, nil for the other types.
+	Action    *Reference     `json:"action"`
+	Workflow  *Reference     `json:"workflow"`
 	Execution map[string]any `json:"execution"`
 }
 
 // PipeStep is one step of a pipe.
 type PipeStep struct {
-	Order     int            `json:"order"`
-	Type      string         `json:"type"`
-	Event     string         `json:"event"`
+	Order int    `json:"order"`
+	Type  string `json:"type"`
+	Event string `json:"event"`
+	// Action and Workflow are what the step executes, nil for a notification.
+	Action    *Reference     `json:"action"`
+	Workflow  *Reference     `json:"workflow"`
 	Execution map[string]any `json:"execution"`
 }
 

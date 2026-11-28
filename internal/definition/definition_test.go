@@ -43,12 +43,12 @@ func TestLoadReadsStdin(t *testing.T) {
 
 func TestFilesWhichAreNoDefinitionsAreExplained(t *testing.T) {
 	for content, want := range map[string]string{
-		"name: [":             "not valid YAML",
-		"":                    "empty",
-		"name: x":             "kind: action|workflow|template",
-		"kind: pipe\nname: x": "kind: action|workflow|template",
-		"kind: action":        "must have a name",
-		"- just\n- a list":    "not valid YAML",
+		"name: [":               "not valid YAML",
+		"":                      "empty",
+		"name: x":               "kind: action|workflow|template|pipe",
+		"kind: server\nname: x": "kind: action|workflow|template|pipe",
+		"kind: action":          "must have a name",
+		"- just\n- a list":      "not valid YAML",
 	} {
 		_, err := Parse([]byte(content), "deploy.yml")
 		if err == nil || fault.ExitCode(err) != fault.ExitUsage || !strings.Contains(err.Error(), want) || !strings.HasPrefix(err.Error(), "deploy.yml is not a definition") {

@@ -12,7 +12,13 @@ env                      Add, list and switch the configured environments (insta
   add [name]             Add an environment: an instance with your API token for it
   list                   List the environments, the active one marked
   use <environment>      Make an environment the active one for all following commands
-pipe                     List and view pipes (automations)
+pipe                     List, view, activate, export, apply and delete pipes (automations)
+  activate <pipe>        Activate a pipe, so its trigger fires
+  apply                  Create or update a pipe from a definition file
+  deactivate <pipe>      Deactivate a pipe, so its trigger doesn't fire
+  delete <pipe>          Delete a pipe
+  example                Print an example definition with every option
+  export <pipe>          Print the definition of a pipe as YAML
   list                   List pipes
   view <pipe>            View the trigger and steps of a pipe
 run                      List, view, watch and cancel runs
