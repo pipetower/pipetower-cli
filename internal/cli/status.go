@@ -25,6 +25,8 @@ type statusReport struct {
 	Gateway     string   `json:"gateway"`
 	GatewayMS   int64    `json:"gateway_ms"`
 	GatewayErr  string   `json:"gateway_error,omitempty"`
+	// Token is what the API token may do, nil if the instance doesn't say.
+	Token *api.TokenScope `json:"token,omitempty"`
 }
 
 // newStatusCommand checks configuration, authentication and the gateway.
@@ -69,11 +71,15 @@ func checkStatus(ctx context.Context, a *App) (statusReport, error) {
 	if err != nil {
 		return statusReport{}, err
 	}
+	token, err := client.TokenScope(ctx)
+	if err != nil {
+		return statusReport{}, err
+	}
 
 	report := statusReport{
 		Environment: cfg.Environment,
 		Instance:    cfg.URL, URLSource: cfg.URLSource.String(), TokenSource: cfg.TokenSource.String(),
-		User: account.Name, Email: account.Email, Teams: teamNames(teams),
+		User: account.Name, Email: account.Email, Teams: teamNames(teams), Token: token,
 	}
 	if teamID, err := a.TeamID(ctx); err != nil {
 		return statusReport{}, err
@@ -120,7 +126,53 @@ func renderStatus(r statusReport) string {
 		line("URL from", ui.Muted.Render(r.URLSource)),
 		line("Token from", ui.Muted.Render(r.TokenSource)),
 	}
+	lines = append(lines, tokenLines(r.Token)...)
 	return strings.Join(lines, "\n") + "\n"
+}
+
+// tokenLines tell what the API token may do: its access and teams, for running its limits and terminals, its expiry.
+func tokenLines(t *api.TokenScope) []string {
+	if t == nil {
+		return nil
+	}
+	teams := "all teams"
+	if t.Teams != nil {
+		teams = "teams " + referenceNames(*t.Teams)
+	}
+	lines := []string{"", line("Access", ui.Bold.Render(accessLabel(t.Access))+ui.Muted.Render(" · "+teams))}
+	if t.Access != api.AccessRead {
+		runs, on := ui.Or(referenceNames(t.Runables), "any action or workflow"), ui.Or(referenceNames(t.Servers), "any server")
+		terminal := "not allowed"
+		if t.Terminal {
+			terminal = "allowed"
+		}
+		lines = append(lines, line("Runs", runs+ui.Muted.Render(" on "+on)), line("Terminal", terminal))
+	}
+	expires := ui.Muted.Render("never")
+	if t.ExpiresAt != nil {
+		expires = t.ExpiresAt.Local().Format("2 Jan 2006 15:04")
+	}
+	return append(lines, line("Expires", expires))
+}
+
+// accessLabel names a token access as the web app does.
+func accessLabel(access string) string {
+	switch access {
+	case api.AccessRead:
+		return "Read"
+	case api.AccessRun:
+		return "Run"
+	}
+	return "Full access"
+}
+
+// referenceNames joins the names of references.
+func referenceNames(references []api.Reference) string {
+	names := make([]string, len(references))
+	for i, r := range references {
+		names[i] = r.Name
+	}
+	return strings.Join(names, ", ")
 }
 
 // environmentLine names the active environment, or that URL and token come from the process environment.

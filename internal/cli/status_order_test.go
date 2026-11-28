@@ -3,8 +3,11 @@ package cli
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/pipetower/pipetower-cli/internal/api"
 )
 
 func TestStatusShowsTheConnectionBeforeTheAccount(t *testing.T) {
@@ -17,5 +20,23 @@ func TestStatusShowsTheConnectionBeforeTheAccount(t *testing.T) {
 			t.Fatalf("%s is out of order:\n%s", label, text)
 		}
 		last = at
+	}
+}
+
+func TestStatusTellsWhatTheTokenMayDo(t *testing.T) {
+	expires := time.Date(2026, 12, 28, 23, 59, 0, 0, time.Local)
+	limited := ansi.Strip(strings.Join(tokenLines(&api.TokenScope{
+		Access: api.AccessRun, Teams: &[]api.Reference{{Name: "Ops"}},
+		Runables: []api.Reference{{Name: "Deploy app"}}, Servers: []api.Reference{{Name: "staging"}}, ExpiresAt: &expires,
+	}), "\n"))
+	read := ansi.Strip(strings.Join(tokenLines(&api.TokenScope{Access: api.AccessRead}), "\n"))
+
+	for _, want := range []string{"Run · teams Ops", "Deploy app on staging", "Terminal", "not allowed", "28 Dec 2026 23:59"} {
+		if !strings.Contains(limited, want) {
+			t.Errorf("%q missing in:\n%s", want, limited)
+		}
+	}
+	if !strings.Contains(read, "Read · all teams") || strings.Contains(read, "Runs") || !strings.Contains(read, "never") {
+		t.Errorf("read token:\n%s", read)
 	}
 }

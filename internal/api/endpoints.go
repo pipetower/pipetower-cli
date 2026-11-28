@@ -122,6 +122,14 @@ func (c *Client) Account(ctx context.Context) (Account, error) {
 	return Get[Account](ctx, c, Endpoint{Method: http.MethodGet, Path: "account"})
 }
 
+// TokenScope returns what the API token in use may do, nil for a token the API doesn't describe.
+func (c *Client) TokenScope(ctx context.Context) (*TokenScope, error) {
+	status, err := Get[struct {
+		Token *TokenScope `json:"token"`
+	}](ctx, c, Endpoint{Method: http.MethodGet, Path: "status"})
+	return status.Token, err
+}
+
 // Run returns a run, optionally with the output of its steps.
 func (c *Client) Run(ctx context.Context, id string, withOutput bool) (Run, error) {
 	return Get[Run](ctx, c, RunEndpoint(id, withOutput))
