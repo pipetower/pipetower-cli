@@ -21,6 +21,8 @@ type listing[T any] struct {
 	// byTeam tells whether the endpoint can be limited with --team.
 	byTeam bool
 	empty  string
+	// caption is printed above the table to stderr, e.g. whose items are listed.
+	caption string
 }
 
 // pageOptions are the pagination flags of list commands.
@@ -74,6 +76,9 @@ func showList[T any](ctx context.Context, a *App, l listing[T]) error {
 
 // printTable prints the items as a table or the empty hint.
 func printTable[T any](a *App, items []T, l listing[T]) {
+	if l.caption != "" {
+		a.IO.Errorln(ui.Muted.Render(" " + l.caption))
+	}
 	if len(items) == 0 {
 		a.IO.Println(ui.Empty(" " + l.empty))
 		return

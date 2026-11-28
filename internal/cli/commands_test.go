@@ -340,8 +340,13 @@ func TestVariablesOfTheAccountOrAServer(t *testing.T) {
 	variables := `{"data":[{"name":"TOKEN","value":"***","secret":true}],"meta":{"from":1,"to":1,"total":1,"per_page":25,"has_more":false}}`
 	api := webServers(fakeAPI{"GET /api/v1/account/vars?limit=25": variables, "GET /api/v1/servers/a1/vars?limit=25": variables})
 
-	for _, args := range [][]string{{"variable", "list"}, {"variable", "list", "--server", "web-01"}} {
-		if out := execute(t, api, "test-token", args...); out.code != fault.ExitOK || !strings.Contains(out.stdout, "TOKEN") {
+	cases := map[string][]string{
+		"Variables of your account":  {"variable", "list", "--account"},
+		"Variables of server web-01": {"variable", "list", "--server", "web-01"},
+	}
+	for caption, args := range cases {
+		out := execute(t, api, "test-token", args...)
+		if out.code != fault.ExitOK || !strings.Contains(out.stdout, "TOKEN") || !strings.Contains(out.stderr, caption) {
 			t.Errorf("%v: exit %d\nstdout:\n%s\nstderr:\n%s", args, out.code, out.stdout, out.stderr)
 		}
 	}

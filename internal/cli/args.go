@@ -21,6 +21,16 @@ func args(names ...string) cobra.PositionalArgs {
 	}
 }
 
+// argsUpTo requires the named positional arguments, only the last one may be left out.
+func argsUpTo(names ...string) cobra.PositionalArgs {
+	return func(cmd *cobra.Command, given []string) error {
+		if len(given) == len(names)-1 {
+			return nil
+		}
+		return args(names...)(cmd, given)
+	}
+}
+
 // argOrPick requires the named argument, or none when the user can be asked: then the user picks
 // the item from a list. Scripts and --no-input must give the argument.
 func argOrPick(a *App, name string) cobra.PositionalArgs {

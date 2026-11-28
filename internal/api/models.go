@@ -114,7 +114,25 @@ type Variable struct {
 	Name   string `json:"name"`
 	Value  string `json:"value"`
 	Secret bool   `json:"secret"`
+	// Place is where the variable is defined, only in the list of all variables.
+	Place *Place `json:"place,omitempty"`
 }
+
+// Place is where a variable is defined: the account, a team or a server with its team.
+type Place struct {
+	Type string `json:"type"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Team is the team of a server.
+	Team *Reference `json:"team,omitempty"`
+}
+
+// Places of variables.
+const (
+	PlaceAccount = "account"
+	PlaceTeam    = "team"
+	PlaceServer  = "server"
+)
 
 // VariableDefinition is a variable an action or workflow takes on execution. It needs a value
 // unless it is optional.

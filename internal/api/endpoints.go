@@ -58,14 +58,19 @@ func List(path string, opts ListOptions) Endpoint {
 	return Endpoint{Method: http.MethodGet, Path: path, Query: opts.query()}
 }
 
+// ItemPath is the path of a single item of a resource, e.g. a server or a variable of the account.
+func ItemPath(resource, id string) string {
+	return resource + "/" + url.PathEscape(id)
+}
+
 // Show is the endpoint of a single resource.
 func Show(resource, id string) Endpoint {
-	return Endpoint{Method: http.MethodGet, Path: resource + "/" + url.PathEscape(id)}
+	return Endpoint{Method: http.MethodGet, Path: ItemPath(resource, id)}
 }
 
 // NestedPath is the path of a list below a resource.
 func NestedPath(resource, id, sub string) string {
-	return resource + "/" + url.PathEscape(id) + "/" + sub
+	return ItemPath(resource, id) + "/" + sub
 }
 
 // Post is a POST endpoint with an optional JSON body.
@@ -80,12 +85,12 @@ func Put(path string, body any) Endpoint {
 
 // Delete is the endpoint deleting a single resource.
 func Delete(resource, id string) Endpoint {
-	return Endpoint{Method: http.MethodDelete, Path: resource + "/" + url.PathEscape(id)}
+	return Endpoint{Method: http.MethodDelete, Path: ItemPath(resource, id)}
 }
 
 // Definition is the endpoint of the definition of a resource: the portable description an export file contains.
 func Definition(resource, id string) Endpoint {
-	return Endpoint{Method: http.MethodGet, Path: resource + "/" + url.PathEscape(id) + "/definition"}
+	return Endpoint{Method: http.MethodGet, Path: ItemPath(resource, id) + "/definition"}
 }
 
 // Example is the endpoint of an example definition of a kind which uses every option: as JSON,

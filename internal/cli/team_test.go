@@ -106,7 +106,7 @@ func TestVariablesOfAServerInAProjectWithATeam(t *testing.T) {
 		"GET /api/v1/teams?limit=100&search=Ops":              opsTeam,
 		"GET /api/v1/servers?limit=100&search=web-01&team=t1": serversPage,
 		"GET /api/v1/servers/a1/vars?limit=25":                variables,
-		"GET /api/v1/teams/t1/vars?limit=25":                  variables,
+		"GET /api/v1/vars?limit=25&team=t1":                   variables,
 	}
 
 	for _, args := range [][]string{{"variable", "list", "--server", "web-01"}, {"variable", "list"}} {

@@ -42,8 +42,10 @@ terminal                 List, open and join shared terminal sessions
   list                   List the running terminal sessions of your teams
   open <server>          Open a shared terminal session on a server
 update                   Update pt to the latest version
-variable                 List the variables of your account, a team or a server
-  list                   List the variables of your account, or of a server or team
+variable                 List, set and delete the variables of your account, a team or a server
+  delete <name>          Delete a variable of your account, or of a server or team
+  list                   List the variables of all places, or of your account, a team or a server
+  set <name> [value]     Create or update a variable of your account, or of a server or team
 version                  Print the version of pt
 workflow                 List, view, run, export, apply and delete workflows
   apply                  Create or update a workflow from a definition file
