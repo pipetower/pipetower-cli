@@ -50,6 +50,7 @@ type client struct {
 	me       gateway.User
 	escaper  *Escaper
 	presence *presence
+	screen   altScreen
 	attached bool
 	// attachSent tells whether the first attach message reached the gateway.
 	attachSent bool
@@ -91,6 +92,7 @@ func Attach(ctx context.Context, opts Options) (Result, error) {
 	c.attachSent = c.attach(session.Ticket) == nil
 
 	result, err := c.loop(ctx)
+	c.write(c.screen.leave())
 	result.Session = session
 	return result, err
 }
@@ -169,10 +171,10 @@ func (c *client) receive(ctx context.Context, m gateway.Message) (Result, bool, 
 	switch m.Type {
 	case gateway.TypeAttached:
 		c.attached = true
-		c.write("\x1b[2J\x1b[H" + m.Snapshot)
+		c.output("\x1b[2J\x1b[H" + m.Snapshot)
 		c.participants(m.Participants, m.Requests)
 	case gateway.TypeOutput:
-		c.write(m.Data)
+		c.output(m.Data)
 	case gateway.TypeParticipants:
 		c.participants(m.Participants, m.Requests)
 	case gateway.TypeEnded:
@@ -296,15 +298,21 @@ func (c *client) send(message map[string]any) {
 	_ = c.gw.Send(message)
 }
 
+// output writes the output of the session to the local terminal.
+func (c *client) output(text string) {
+	c.screen.track(text)
+	c.write(text)
+}
+
 // write writes to the local terminal.
 func (c *client) write(text string) {
 	_, _ = io.WriteString(c.opts.Out, text)
 }
 
-// resetModes turns off what a full-screen program in the session may have turned on: the alternate
-// screen, mouse tracking, bracketed paste and application cursor and keypad keys. Then colors,
-// the cursor and the saved window title are restored.
-const resetModes = "\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2004l\x1b[?1l\x1b>" + "\x1b[0m\x1b[?25h\x1b[23;0t"
+// resetModes turns off what a full-screen program in the session may have turned on: mouse tracking,
+// bracketed paste and application cursor and keypad keys. Then colors, the cursor and the saved window
+// title are restored. The alternate screen is only left when it is on (see altScreen).
+const resetModes = "\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2004l\x1b[?1l\x1b>" + "\x1b[0m\x1b[?25h\x1b[23;0t"
 
 // rawMode switches the terminal to raw mode and saves the window title.
 func rawMode(in, out *os.File) (func(), error) {
