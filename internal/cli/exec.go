@@ -17,7 +17,7 @@ import (
 )
 
 // execWidth and execHeight are the terminal size of a command whose output is not a terminal.
-const execWidth, execHeight = 200, 50
+const execWidth, execHeight = 200, 24
 
 // execFlags are the flags of pt exec.
 type execFlags struct {
