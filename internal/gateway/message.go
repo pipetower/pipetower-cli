@@ -63,6 +63,16 @@ type Message struct {
 	Snapshot     string        `json:"snapshot,omitempty"`
 	// Mode is the mode of a terminal session: restricted or elevated.
 	Mode string `json:"mode,omitempty"`
+	// ShellIntegration tells whether the shell of the session marks its commands (bash).
+	ShellIntegration bool `json:"shellIntegration,omitempty"`
+	// Command is the state of the current command of the session, when attached.
+	Command *CommandState `json:"command,omitempty"`
+}
+
+// CommandState is the state of the current command of a terminal session.
+type CommandState struct {
+	State    string `json:"state"`
+	ExitCode *int   `json:"exitCode"`
 }
 
 // OutputOffset returns the position of run output in the whole output, or -1 if unknown.

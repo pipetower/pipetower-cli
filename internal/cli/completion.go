@@ -132,6 +132,10 @@ func flagValues(cmd *cobra.Command, name string) completion {
 		return completeStatuses
 	case name == "output":
 		return completeFixed(FormatTable, FormatJSON, FormatYAML)
+	case name == "session" && cmd.Name() == "exec":
+		return completeSessions
+	case name == "timeout":
+		return completeFixed("30s", "5m", "30m")
 	case name == "for" && cmd.Name() == "elevate":
 		return completeFixed("15", "30", "60", "240")
 	case name == "file":

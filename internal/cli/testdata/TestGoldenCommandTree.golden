@@ -13,6 +13,7 @@ env                      Add, list and switch the configured environments (insta
   add [name]             Add an environment: an instance with your API token for it
   list                   List the environments, the active one marked
   use <environment>      Make an environment the active one for all following commands
+exec <server> -- CMD     Run a command on a server, print its output and exit with its exit code
 pipe                     List, view, activate, export, apply and delete pipes (automations)
   activate <pipe>        Activate a pipe, so its trigger fires
   apply                  Create or update a pipe from a definition file
