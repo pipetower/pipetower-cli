@@ -101,4 +101,8 @@ const HelpText = `Supported escape sequences (type them after Enter):
   ~r  release control (guests)
   ~e  end the session for everybody (owner)
   ~?  this help
-  ~~  send a literal ~`
+  ~~  send a literal ~
+
+A restricted terminal runs as a server user without password and sudo. In it,
+sudo asks for approval in the Pipetower web interface, and "pipetower elevate"
+asks to continue as the server user.`

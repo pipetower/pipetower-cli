@@ -168,6 +168,25 @@ func (c *Client) SetActive(ctx context.Context, id string, active bool) (Pipe, e
 	return Get[Pipe](ctx, c, Post(ItemPath(Pipes, id)+"/"+action, nil))
 }
 
+// RequestElevation asks to lift the restrictions of the API token for the minutes (0 for the default).
+func (c *Client) RequestElevation(ctx context.Context, minutes int, reason string) (AccessRequest, error) {
+	body := map[string]any{"kind": "token_elevation", "reason": reason}
+	if minutes > 0 {
+		body["minutes"] = minutes
+	}
+	return Get[AccessRequest](ctx, c, Post("access-requests", body))
+}
+
+// AccessRequest returns an access request of the API token, to wait for its decision.
+func (c *Client) AccessRequest(ctx context.Context, id string) (AccessRequest, error) {
+	return Get[AccessRequest](ctx, c, Endpoint{Method: http.MethodGet, Path: "access-requests/" + url.PathEscape(id)})
+}
+
+// CancelAccessRequest cancels a pending access request of the API token.
+func (c *Client) CancelAccessRequest(ctx context.Context, id string) (AccessRequest, error) {
+	return Get[AccessRequest](ctx, c, Endpoint{Method: http.MethodDelete, Path: "access-requests/" + url.PathEscape(id)})
+}
+
 // GatewayTicket issues a single-use ticket for a gateway connection.
 func (c *Client) GatewayTicket(ctx context.Context) (Ticket, error) {
 	return Get[Ticket](ctx, c, Post("gateway/ticket", nil))

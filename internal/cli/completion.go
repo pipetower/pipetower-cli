@@ -25,7 +25,7 @@ const completionTimeout = 5 * time.Second
 const completedRuns = 30
 
 // freeTextFlags take values which can't be completed, they complete nothing (instead of file names).
-var freeTextFlags = []string{"search", "limit", "page", "data", "url", "token", "meta", "meta-file", "meta-git"}
+var freeTextFlags = []string{"search", "limit", "page", "data", "url", "token", "meta", "meta-file", "meta-git", "reason"}
 
 // placeholder finds the argument placeholders in a command's use line: run <action> → action.
 var placeholder = regexp.MustCompile(`<([a-z]+)>`)
@@ -132,6 +132,8 @@ func flagValues(cmd *cobra.Command, name string) completion {
 		return completeStatuses
 	case name == "output":
 		return completeFixed(FormatTable, FormatJSON, FormatYAML)
+	case name == "for" && cmd.Name() == "elevate":
+		return completeFixed("15", "30", "60", "240")
 	case name == "file":
 		return completeDefinitionFiles
 	case slices.Contains(freeTextFlags, name):

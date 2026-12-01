@@ -203,6 +203,8 @@ type TokenScope struct {
 	Servers   []Reference    `json:"servers"`
 	Terminal  *TokenTerminal `json:"terminal"`
 	ExpiresAt *time.Time     `json:"expires_at"`
+	// ElevatedUntil tells until when a human lifted the restrictions of the token, nil if never.
+	ElevatedUntil *time.Time `json:"elevated_until"`
 }
 
 // TokenTerminal is what an API token may do in terminals: the servers they are limited to (empty for no limit).
@@ -381,8 +383,35 @@ type Session struct {
 	Server ServerRef `json:"server"`
 	Owner  string    `json:"owner"`
 	Role   string    `json:"role"`
+	Mode   string    `json:"mode"`
 	Ticket string    `json:"ticket"`
 }
+
+// Terminal session modes: restricted runs as a server user without password and sudo, elevated as the server user.
+const (
+	ModeRestricted = "restricted"
+	ModeElevated   = "elevated"
+)
+
+// AccessRequest asks a human to allow more in the web interface, e.g. to elevate the API token.
+type AccessRequest struct {
+	ID           string     `json:"id"`
+	Kind         string     `json:"kind"`
+	Status       string     `json:"status"`
+	Pending      bool       `json:"pending"`
+	URL          string     `json:"url"`
+	Note         string     `json:"note"`
+	ExpiresAt    time.Time  `json:"expires_at"`
+	GrantedUntil *time.Time `json:"granted_until"`
+}
+
+// Access request statuses.
+const (
+	AccessApproved  = "approved"
+	AccessDenied    = "denied"
+	AccessExpired   = "expired"
+	AccessCancelled = "cancelled"
+)
 
 // Status is the authentication state of the token.
 type Status struct {

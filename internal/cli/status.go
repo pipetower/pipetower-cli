@@ -130,7 +130,7 @@ func renderStatus(r statusReport) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-// tokenLines tell what the API token may do: its access and teams, the limits of its runs, its terminals and expiry.
+// tokenLines tell what the API token may do: its access and teams, the limits of its runs, its terminals, whether it is elevated and its expiry.
 func tokenLines(t *api.TokenScope) []string {
 	if t == nil {
 		return nil
@@ -149,6 +149,11 @@ func tokenLines(t *api.TokenScope) []string {
 		terminal = "allowed" + ui.Muted.Render(" on "+ui.Or(referenceNames(t.Terminal.Servers), "any server"))
 	}
 	lines = append(lines, line("Terminal", terminal))
+	mode := "restricted" + ui.Muted.Render(" · ask for more with pt elevate")
+	if t.ElevatedUntil != nil {
+		mode = ui.Bold.Render("elevated") + ui.Muted.Render(" until "+t.ElevatedUntil.Local().Format("15:04"))
+	}
+	lines = append(lines, line("Mode", mode))
 	expires := ui.Muted.Render("never")
 	if t.ExpiresAt != nil {
 		expires = t.ExpiresAt.Local().Format("2 Jan 2006 15:04")

@@ -41,7 +41,7 @@ func NewRootCommand(a *App) *cobra.Command {
 	root.AddCommand(
 		newActionCommand(a), newWorkflowCommand(a), newRunCommand(a), newTerminalCommand(a),
 		newServerCommand(a), newVariableCommand(a), newPipeCommand(a), newTemplateCommand(a), newTeamCommand(a),
-		newEnvCommand(a), newStatusCommand(a), newAPICommand(a), newUpdateCommand(a), newVersionCommand(a), newCompletionCommand(),
+		newEnvCommand(a), newElevateCommand(a), newStatusCommand(a), newAPICommand(a), newUpdateCommand(a), newVersionCommand(a), newCompletionCommand(),
 	)
 	// one way for each task: --help instead of a help command, our completion command instead of cobra's
 	root.SetHelpCommand(&cobra.Command{Hidden: true})

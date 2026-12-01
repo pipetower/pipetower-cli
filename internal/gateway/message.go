@@ -14,6 +14,7 @@ const (
 	TypeAttached     = "attached"
 	TypeOutput       = "output"
 	TypeParticipants = "participants"
+	TypeMode         = "mode"
 	TypeEnded        = "ended"
 	TypeError        = "error"
 
@@ -60,6 +61,8 @@ type Message struct {
 	Participants []Participant `json:"participants,omitempty"`
 	Requests     []string      `json:"requests,omitempty"`
 	Snapshot     string        `json:"snapshot,omitempty"`
+	// Mode is the mode of a terminal session: restricted or elevated.
+	Mode string `json:"mode,omitempty"`
 }
 
 // OutputOffset returns the position of run output in the whole output, or -1 if unknown.

@@ -171,12 +171,18 @@ func (c *client) receive(ctx context.Context, m gateway.Message) (Result, bool, 
 	switch m.Type {
 	case gateway.TypeAttached:
 		c.attached = true
+		if m.Mode != "" {
+			c.presence.mode = m.Mode
+		}
 		c.output("\x1b[2J\x1b[H" + m.Snapshot)
 		c.participants(m.Participants, m.Requests)
 	case gateway.TypeOutput:
 		c.output(m.Data)
 	case gateway.TypeParticipants:
 		c.participants(m.Participants, m.Requests)
+	case gateway.TypeMode:
+		c.presence.mode = m.Mode
+		c.title("now " + m.Mode)
 	case gateway.TypeEnded:
 		return Result{Reason: m.Reason}, true, nil
 	case gateway.TypeError:

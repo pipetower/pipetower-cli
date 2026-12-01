@@ -14,11 +14,13 @@ type presence struct {
 	participants map[string]gateway.Participant
 	requests     map[string]bool
 	known        bool
+	// mode is restricted or elevated, it changes when a human allows it in the web interface
+	mode string
 }
 
 // newPresence creates the presence of a session.
 func newPresence(session api.Session) *presence {
-	return &presence{session: session, participants: map[string]gateway.Participant{}, requests: map[string]bool{}}
+	return &presence{session: session, participants: map[string]gateway.Participant{}, requests: map[string]bool{}, mode: session.Mode}
 }
 
 // update takes over the participants and describes what changed for the user.
@@ -92,6 +94,9 @@ func (p *presence) describe(me string) string {
 	}
 	if p.session.Role == "owner" {
 		role = "owner"
+	}
+	if p.mode != "" {
+		role = p.mode + " · " + role
 	}
 	return fmt.Sprintf("pt ▸ %s · %s · %d attached", p.session.Server.Name, role, len(p.participants))
 }

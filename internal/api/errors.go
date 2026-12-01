@@ -39,6 +39,22 @@ func (e *Error) Error() string {
 	return fmt.Sprintf("%s %s: %d %s", e.Method, e.Path, e.Status, e.Message)
 }
 
+// PendingApproval returns the access request of an error response which asks a human to approve something
+// first (e.g. unapproved changes of an action), nil for other errors.
+func PendingApproval(err error) *AccessRequest {
+	var apiErr *Error
+	if !errors.As(err, &apiErr) || apiErr.Status != http.StatusForbidden {
+		return nil
+	}
+	var payload struct {
+		Request *AccessRequest `json:"access_request"`
+	}
+	if json.Unmarshal(apiErr.Body, &payload) != nil {
+		return nil
+	}
+	return payload.Request
+}
+
 // IsNotFound tells whether the error is a 404 response.
 func IsNotFound(err error) bool {
 	return IsStatus(err, http.StatusNotFound)

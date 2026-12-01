@@ -24,6 +24,7 @@ var endReasons = map[string]string{
 	"abandoned": "nobody was attached anymore",
 	"failed":    "the shell could not be started",
 	"gone":      "the session does not run anymore",
+	"stopped":   "it was stopped in the web interface",
 }
 
 // newTerminalCommand groups the terminal session commands.

@@ -76,9 +76,19 @@ func startRun(ctx context.Context, a *App, runnable resolve.Runnable, flags runF
 		return err
 	}
 	// the start is not canceled halfway: once sent, the run may exist, so its id must be shown
-	run, err := ui.Spin(a.IO, "Starting "+runnable.Name()+"…", func() (api.Run, error) {
-		return client.StartRun(context.WithoutCancel(ctx), runnable.Request(serverIDs(servers), variables, metadata))
-	})
+	start := func() (api.Run, error) {
+		return ui.Spin(a.IO, "Starting "+runnable.Name()+"…", func() (api.Run, error) {
+			return client.StartRun(context.WithoutCancel(ctx), runnable.Request(serverIDs(servers), variables, metadata))
+		})
+	}
+	run, err := start()
+	// changes nobody approved yet: a human approves them in the web interface, then the run starts
+	if request := api.PendingApproval(err); request != nil {
+		if _, err := waitForApproval(ctx, a, client, *request, "the changes of "+runnable.Name()); err != nil {
+			return err
+		}
+		run, err = start()
+	}
 	if err != nil {
 		return err
 	}
